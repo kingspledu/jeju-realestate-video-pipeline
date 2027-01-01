@@ -4,6 +4,12 @@
 
 🌐 **인터랙티브 쇼케이스 웹페이지**: https://kingspledu.github.io/jeju-realestate-video-pipeline/
 
+### 완성 마스터 영상 바로 다운로드 (GitHub Release v1.0.0)
+- **최종 롱폼 마스터 (16:9 · 3분 52초 · 492MB)**: https://github.com/kingspledu/jeju-realestate-video-pipeline/releases/download/v1.0.0/0791_longform_final.mp4
+- **홍보용 쇼츠 (9:16 · 60초 · 58MB)**: https://github.com/kingspledu/jeju-realestate-video-pipeline/releases/download/v1.0.0/0791_shorts.mp4
+- **구글 어스 3D 급강하 단독 컷 (7초 · 3.7MB)**: https://github.com/kingspledu/jeju-realestate-video-pipeline/releases/download/v1.0.0/0791_earth_flyin.mp4
+- **전체 릴리즈 페이지**: https://github.com/kingspledu/jeju-realestate-video-pipeline/releases/tag/v1.0.0
+
 ---
 
 ## 핵심 구현 기능 (End-to-End 8단계)
