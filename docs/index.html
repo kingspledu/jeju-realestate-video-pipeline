@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>제주부동산 25시 — AI 방송급 영상 자동화 파이프라인</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --surface: #121a2b;
+      --surface-2: #182238;
+      --border: rgba(255, 255, 255, 0.10);
+      --text: #eef3ff;
+      --muted: #9aa9c4;
+      --gold: #ffcc00;
+      --blue: #3b82f6;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: radial-gradient(circle at 20% 0%, #16223a 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--gold); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    /* Hero */
+    header {
+      padding: 72px 0 48px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pill {
+      display: inline-block;
+      background: rgba(255, 204, 0, 0.15);
+      color: var(--gold);
+      border: 1px solid rgba(255, 204, 0, 0.35);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(28px, 4.2vw, 48px);
+      line-height: 1.22;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+    h1 span { color: var(--gold); }
+    .subtitle {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 780px;
+      margin-bottom: 28px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 22px; border-radius: 12px; font-weight: 700; font-size: 15px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); text-decoration: none; }
+    .btn-primary { background: var(--gold); color: #111520; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .stat-val { font-size: 24px; font-weight: 800; color: var(--gold); }
+    .stat-lbl { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    /* Sections */
+    section { padding: 56px 0; border-bottom: 1px solid var(--border); }
+    h2 {
+      font-size: 26px; font-weight: 800; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .sec-desc { color: var(--muted); margin-bottom: 28px; font-size: 15px; }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img, .card video {
+      width: 100%;
+      display: block;
+      background: #05080f;
+    }
+    .card-body { padding: 18px 20px; }
+    .card-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; color: #fff; }
+    .card-text { font-size: 14px; color: var(--muted); }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 6px; margin-bottom: 8px;
+    }
+    .b-gold { background: rgba(255,204,0,0.18); color: var(--gold); }
+    .b-green { background: rgba(34,197,94,0.18); color: #4ade80; }
+    .b-blue { background: rgba(59,130,246,0.20); color: #93c5fd; }
+    .b-red { background: rgba(239,68,68,0.20); color: #fca5a5; }
+
+    /* Pipeline Steps */
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--blue); color: #fff; font-weight: 800; font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .step-card h3 { font-size: 16px; margin-bottom: 6px; }
+    .step-card p { font-size: 13.5px; color: var(--muted); }
+
+    /* Code blocks */
+    pre {
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      overflow-x: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      color: #d6e4ff;
+      line-height: 1.55;
+    }
+
+    /* Resource table */
+    table {
+      width: 100%; border-collapse: collapse; background: var(--surface);
+      border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
+    }
+    th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+    th { background: var(--surface-2); color: var(--gold); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    code {
+      background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 5px;
+      font-family: Consolas, monospace; font-size: 13px; color: #fde68a;
+    }
+
+    footer {
+      padding: 36px 0 56px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="pill">JEJU REAL ESTATE 25H · AI END-TO-END PRODUCTION PIPELINE</div>
+      <h1>로우 영상에서 <span>방송국급 롱폼·쇼츠</span>까지<br/>완전 자동화 재현 파이프라인</h1>
+      <p class="subtitle">
+        촬영 원본 클립과 매물 메모만으로 <strong>밸런스 점프컷 · 10년 동안 초자연 뷰티 · 구글 어스 3D 급강하 · 어도비 팟캐스트 3-레이어 오디오 · 컬러 그레이딩 · 지번 100% 비공개 위성 카드</strong>를 원스톱으로 제작하고 재현할 수 있는 모든 스크립트와 리소스를 공개합니다.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/kingspledu/jeju-realestate-video-pipeline" target="_blank">GitHub 저장소 열기</a>
+        <a class="btn btn-secondary" href="#showcase">결과물 &amp; Before/After 보기</a>
+        <a class="btn btn-secondary" href="#reproduce">재현 가이드 &amp; 리소스</a>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-val">3분 52초</div>
+          <div class="stat-lbl">최종 1080p 롱폼 마스터 (55초 압축)</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">7.0초 3D</div>
+          <div class="stat-lbl">구글 어스 제주→매물 급강하 + SFX</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">10년 동안</div>
+          <div class="stat-lbl">주파수 분리 초자연 뷰티 (안경 보호)</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">3-Layer</div>
+          <div class="stat-lbl">어도비 보이스 + 원본 -30dB 앰비언스 + BGM</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val">지번 0%</div>
+          <div class="stat-lbl">상세 주소·지번·도로명 완전 비공개</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Live Video Demo -->
+    <section id="showcase">
+      <div class="container">
+        <h2>1. 구글 어스 3D 급강하 컷 (실제 재생)</h2>
+        <p class="sec-desc">오프닝 멘트 직후(0:53) 삽입되는 7초 3D 급강하 컷입니다. 제주도 전체 상공에서 대정읍 매물 상공으로 스피드램프 줌인 후, 네온 4필지 경계선과 지번 비공개 배지·Whoosh/Chime SFX가 결합됩니다.</p>
+        <div class="grid-2">
+          <div class="card">
+            <video controls playsinline preload="metadata" poster="media/0791_earth_flyin_preview.jpg">
+              <source src="media/0791_earth_flyin.mp4" type="video/mp4" />
+            </video>
+            <div class="card-body">
+              <span class="badge b-gold">1920×1080 · 30fps · 7.0s · Whoosh + Chime SFX</span>
+              <div class="card-title">0791 구글 어스 3D Fly-in 단독 마스터</div>
+              <div class="card-text">Google Earth WebGL 1080p 캔버스 캡처 + OpenCV 3D 틸트 스피드램프 + Pillow 글로우 폴리곤 + NumPy 합성 효과음.</div>
+            </div>
+          </div>
+          <div class="card">
+            <img src="media/0791_final_master_qa.jpg" alt="최종 마스터 롱폼 4컷 검수" />
+            <div class="card-body">
+              <span class="badge b-green">최종 롱폼 마스터 QA (4컷 요약)</span>
+              <div class="card-title">매물번호 0791 최종 본편 화면 구성</div>
+              <div class="card-text">① 10년 동안 보정 오프닝 + 이중 자막 ② 구글 어스 3D 락온 ③ 지번 비공개 위성 땅 모양 카드 ④ 드론 항공 엔딩 배너.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Before / After Visual Quality -->
+    <section>
+      <div class="container">
+        <h2>2. Before / After 핵심 보정 비교</h2>
+        <p class="sec-desc">실제 0791 로우 영상에 적용한 10년 동안 초자연 뷰티 보정과 방송급 컬러 그레이딩 결과입니다.</p>
+        <div class="grid-2">
+          <div class="card">
+            <img src="media/face_10yr_compare.jpg" alt="김소장님 10년 동안 보정 Before After" />
+            <div class="card-body">
+              <span class="badge b-blue">왼쪽: 원본 / 오른쪽: 10년 동안 보정</span>
+              <div class="card-title">주파수 분리(Frequency Separation) 초자연 뷰티</div>
+              <div class="card-text">눈·안경테·머리카락·배경은 100% 원본 선명도를 유지하고, 피부 영역만 정밀 마스킹해 미간·이마·팔자주름 완화와 생기 있는 안색을 구현했습니다.</div>
+            </div>
+          </div>
+          <div class="card">
+            <img src="media/cg_compare.jpg" alt="컬러 그레이딩 Before After" />
+            <div class="card-body">
+              <span class="badge b-gold">왼쪽: 원본 / 오른쪽: 방송급 컬러 그레이딩</span>
+              <div class="card-title">흐린 제주 야외 → 청량한 방송 색감 보정</div>
+              <div class="card-text">커스텀 S-커브 콘트라스트, 제주 하늘·식생 채도 보정, 따뜻한 중역 피부톤, 미세 샤프닝(<code>unsharp</code>)으로 자막 가독성과 풍경 생동감을 동시에 끌어올렸습니다.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:22px;">
+          <div class="card">
+            <img src="media/0791_thumbnail.jpg" alt="0791 유튜브 썸네일" />
+            <div class="card-body">
+              <span class="badge b-red">1280×720 · 고클릭률(CTR) 자동 생성</span>
+              <div class="card-title">유튜브 썸네일 (컬러 그레이딩 적용)</div>
+              <div class="card-text">드론 베스트 컷 위에 매물번호·지역·가격 스탬프·2줄 후킹 카피를 겹침 없이 자동 합성합니다.</div>
+            </div>
+          </div>
+          <div class="card">
+            <img src="media/map_card_1920x1080.png" alt="지번 비공개 위성 땅 모양 카드" />
+            <div class="card-body">
+              <span class="badge b-green">개인정보 보호 · 지번/도로명 0%</span>
+              <div class="card-title">지번 100% 비공개 위성 땅 모양 참고 카드</div>
+              <div class="card-text">네이버 위성지도에서 지번·핀·도로명을 모두 제거한 뒤 4필지 경계선과 진입로·인접 태양광 안내만 깔끔하게 표시했습니다.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8-Stage Pipeline -->
+    <section>
+      <div class="container">
+        <h2>3. 전체 8단계 자동화 공정 설계</h2>
+        <p class="sec-desc">매물 로우 클립이 들어오면 아래 8단계가 순차·병렬로 실행되어 방송국급 결과물을 재현합니다.</p>
+        <div class="grid-3">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3>로우 클립 자동 검수</h3>
+            <p>해상도·FPS·오디오 코덱 점검, 4×3 컨택트 시트 추출 및 Whisper 한국어 전체 대사 확보.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3>밸런스 유튜브 점프컷</h3>
+            <p>단어 단위 타임스탬프로 버벅임·말더듬·긴 공백·중복 설명 약 55초(24%) 자동 압축 + 0.02초 크로스페이드.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3>10년 동안 페이스 리터칭</h3>
+            <p>YCrCb 피부 클러스터 추적 + 주파수 분리 + 주름 밸리 리프팅 + 안경·눈매 보호 마스크로 오프닝 전 프레임 보정.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">4</div>
+            <h3>구글 어스 3D 급강하 컷</h3>
+            <p>제주 상공 WebGL 캡처 → 3D 틸트 스피드램프 → 네온 경계선·지역 배지·Whoosh/Chime SFX 7초 컷 생성.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">5</div>
+            <h3>3-레이어 입체 오디오</h3>
+            <p>어도비 팟캐스트 v2 스튜디오 보이스 + 원본 현장음(-30dB, 180~4500Hz) 앰비언스 복원 + 덕킹 BGM 믹싱.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">6</div>
+            <h3>이중 자막 &amp; 컬러 그레이딩</h3>
+            <p>재싱크된 하단 검은 박스 ASS/SRT 자막 + 초록 체크(✅) 강조 팝업 + 방송급 S-커브 컬러 그레이딩 통합 출력.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reproduction Guide & Resources -->
+    <section id="reproduce">
+      <div class="container">
+        <h2>4. 재현에 필요한 모든 리소스 &amp; 실행 가이드</h2>
+        <p class="sec-desc">저장소의 모든 스크립트는 상대 경로 및 지번 비공개 기준으로 정리되어 있어 바로 복사해 재현할 수 있습니다.</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>파일 경로</th>
+              <th>역할 및 설명</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="https://github.com/kingspledu/jeju-realestate-video-pipeline/blob/main/scripts/build_0791_master_v2.py" target="_blank"><code>scripts/build_0791_master_v2.py</code></a></td>
+              <td><strong>최종 마스터 엔진</strong> — 밸런스 점프컷 + 10년 동안 뷰티 + 3-레이어 오디오 + 구글 어스 + 컬러 그레이딩 통합</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/kingspledu/jeju-realestate-video-pipeline/blob/main/scripts/build_earth_flyin.py" target="_blank"><code>scripts/build_earth_flyin.py</code></a></td>
+              <td>구글 어스 3D 급강하 7초 컷 + 네온 경계선 + Whoosh/Chime SFX 합성기</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/kingspledu/jeju-realestate-video-pipeline/blob/main/scripts/test_face_retouch.py" target="_blank"><code>scripts/test_face_retouch.py</code></a></td>
+              <td>10년 동안 초자연 뷰티 Before/After 사전 캘리브레이션 도구</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/kingspledu/jeju-realestate-video-pipeline/blob/main/scripts/analyze_jumpcuts.py" target="_blank"><code>scripts/analyze_jumpcuts.py</code></a></td>
+              <td><code>faster-whisper</code> 단어 단위 타임스탬프 추출기</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/kingspledu/jeju-realestate-video-pipeline/blob/main/scripts/swap_adobe_audio.py" target="_blank"><code>scripts/swap_adobe_audio.py</code></a></td>
+              <td>어도비 팟캐스트 보정 음성 무손실(<code>-c:v copy</code>) 고속 교체기</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/kingspledu/jeju-realestate-video-pipeline/blob/main/scripts/apply_color_grade.py" target="_blank"><code>scripts/apply_color_grade.py</code></a></td>
+              <td>롱폼·쇼츠·썸네일 방송급 컬러 그레이딩 일괄 적용기</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/kingspledu/jeju-realestate-video-pipeline/blob/main/scripts/build_shorts.py" target="_blank"><code>scripts/build_shorts.py</code></a></td>
+              <td>16:9 본편 → 9:16 유튜브 쇼츠(1080×1920) 자동 파생기</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/kingspledu/jeju-realestate-video-pipeline/blob/main/templates/edit_plan.json" target="_blank"><code>templates/edit_plan.json</code></a></td>
+              <td>오타·강조문구·구간을 10초 만에 수정할 수 있는 JSON 편집 설계서</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/kingspledu/jeju-realestate-video-pipeline/blob/main/templates/0791_subtitles.srt" target="_blank"><code>templates/0791_subtitles.srt</code></a></td>
+              <td>밸런스 점프컷에 맞춰 자동 재싱크된 표준 SRT 자막</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/kingspledu/jeju-realestate-video-pipeline/blob/main/templates/memo_template.txt" target="_blank"><code>templates/memo_template.txt</code></a></td>
+              <td>신규 매물 제작용 표준 정보 입력 양식</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 style="margin: 28px 0 12px; font-size: 18px;">로컬 1분 재현 커맨드</h3>
+        <pre><code># 1. 클론 및 의존성 설치
+git clone https://github.com/kingspledu/jeju-realestate-video-pipeline.git
+cd jeju-realestate-video-pipeline
+pip install -r requirements.txt
+
+# 2. 구글 어스 3D 급강하 컷 생성 (7초)
+python scripts/build_earth_flyin.py
+
+# 3. 최종 마스터 롱폼 통합 렌더링 (점프컷 + 10년 동안 보정 + 3-레이어 오디오 + 컬러 그레이딩)
+python scripts/build_0791_master_v2.py</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Built with AI End-to-End Video Automation Pipeline · 상세 지번 및 개인정보 100% 비공개 처리 완료</p>
+      <p style="margin-top:6px;"><a href="https://github.com/kingspledu/jeju-realestate-video-pipeline" target="_blank">github.com/kingspledu/jeju-realestate-video-pipeline</a></p>
+    </div>
+  </footer>
+</body>
+</html>
